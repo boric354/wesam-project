@@ -1,0 +1,79 @@
+Redesign and fully upgrade all pages related to payments, company requests, company dashboards, and company task/job posting workflows so the platform feels like a real production-ready SaaS product used by professional companies and students.
+
+Completely improve the UI/UX of all related pages with modern layouts, proper hierarchy, responsive design, polished spacing, consistent typography, professional color usage, and realistic interaction patterns.
+
+Upgrade every form to include professional real-world business fields and proper validation logic. Improve:
+
+field grouping and layout
+labels and helper text
+placeholders
+dropdowns, selectors, date pickers, uploads, and multi-step flows
+validation rules and error handling
+required/optional indicators
+loading, success, and failure states
+accessibility and responsiveness
+
+Make all forms logically correct and production-ready for real usage, not mock/demo quality.
+
+For company task/job posting flows, include realistic fields such as:
+
+task title
+category/subcategory
+detailed description
+required skills
+budget/payment type
+deadline
+attachments/files
+difficulty level
+estimated duration
+revision limits
+visibility/privacy settings
+student requirements
+deliverables
+milestones/status tracking
+approval/rejection workflow
+
+For payment-related pages:
+
+redesign the entire payment UX professionally
+include invoices, transaction summaries, payment history, payout tracking, receipts, and confirmation states
+implement realistic payment statuses (pending, paid, failed, refunded, processing)
+add proper empty states and transaction filtering/search
+ensure all payment interactions behave correctly end-to-end
+
+Remove any immature, playful, or unprofessional emojis/design elements from the platform. Replace them with:
+
+professional icons
+refined badges
+modern UI indicators
+subtle illustrations
+clean empty states
+SaaS-quality components and visuals
+
+Fully redesign and implement the student badge/reward system:
+
+badges must display correctly everywhere
+badge progress should update dynamically based on actual achievement logic
+implement meaningful achievement conditions
+add badge tiers, progress indicators, unlock animations, and reward states
+ensure badges visually match a premium modern platform instead of a gamified childish design
+
+Review the entire application architecture and user flow to ensure the platform works logically from start to finish with complete functionality:
+
+no broken pages
+no fake buttons
+no placeholder interactions
+no dead-end navigation
+no incomplete states
+all pages properly connected
+all forms saving and updating correctly
+proper backend/frontend integration
+real CRUD functionality
+proper authentication/authorization flow
+synchronized data updates across the app
+proper loading, skeleton, success, and error states
+consistent responsive behavior on desktop, tablet, and mobile
+
+Audit the entire app for UX inconsistencies and redesign weak sections where necessary to achieve a polished enterprise-level experience similar to modern professional SaaS platforms.
+
+If any feature, flow, page, or interaction is incomplete, replace it with the most practical, scalable, and production-ready implementation instead of leaving placeholders, mock functionality, or unfinished UI.
