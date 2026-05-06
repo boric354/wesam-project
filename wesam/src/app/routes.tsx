@@ -1,0 +1,148 @@
+import { createBrowserRouter } from 'react-router';
+
+// Entry Flow
+import Landing from './pages/Landing';
+import RoleSelection from './pages/RoleSelection';
+import AuthStudent from './pages/AuthStudent';
+import AuthCompany from './pages/AuthCompany';
+import ForgotPassword from './pages/ForgotPassword';
+
+// Student Pages
+import StudentDashboard from './pages/StudentDashboard';
+import StudentProfile from './pages/StudentProfile';
+import EditStudentProfile from './pages/EditStudentProfile';
+import AvailableTasks from './pages/AvailableTasks';
+import MyApplications from './pages/MyApplications';
+import CompletedTasks from './pages/CompletedTasks';
+import Earnings from './pages/Earnings';
+
+// Company Pages
+import CompanyDashboard from './pages/CompanyDashboard';
+import CompanyProfile from './pages/CompanyProfile';
+import TaskApproval from './pages/TaskApproval';
+import TopStudents from './pages/TopStudents';
+import CompletedProjects from './pages/CompletedProjects';
+import CreateTask from './pages/CreateTask';
+
+// Shared Pages
+import TaskDetail from './pages/TaskDetail';
+import HowItWorks from './pages/HowItWorks';
+import About from './pages/About';
+import Contact from './pages/Contact';
+import Settings from './pages/Settings';
+
+export const router = createBrowserRouter([
+  // Public Pages
+  {
+    path: '/',
+    Component: Landing,
+  },
+  {
+    path: '/how-it-works',
+    Component: HowItWorks,
+  },
+  {
+    path: '/about',
+    Component: About,
+  },
+  {
+    path: '/contact',
+    Component: Contact,
+  },
+
+  // Auth Flow
+  {
+    path: '/role-selection',
+    Component: RoleSelection,
+  },
+  {
+    path: '/auth/student',
+    Component: AuthStudent,
+  },
+  {
+    path: '/auth/company',
+    Component: AuthCompany,
+  },
+  {
+    path: '/forgot-password',
+    Component: ForgotPassword,
+  },
+
+  // Shared Pages
+  {
+    path: '/task/:taskId',
+    Component: TaskDetail,
+  },
+  {
+    path: '/company/:companyId/profile',
+    Component: CompanyProfile,
+  },
+  {
+    path: '/settings',
+    Component: Settings,
+  },
+
+  // Student Pages (Standalone Routes)
+  {
+    path: '/tasks',
+    Component: AvailableTasks,
+  },
+  {
+    path: '/applications',
+    Component: MyApplications,
+  },
+  {
+    path: '/completed',
+    Component: CompletedTasks,
+  },
+  {
+    path: '/earnings',
+    Component: Earnings,
+  },
+
+  // Student Portal
+  {
+    path: '/student',
+    children: [
+      {
+        index: true,
+        Component: StudentDashboard,
+      },
+      {
+        path: 'profile',
+        Component: StudentProfile,
+      },
+      {
+        path: 'profile/edit',
+        Component: EditStudentProfile,
+      },
+    ],
+  },
+
+  // Company Portal
+  {
+    path: '/company',
+    children: [
+      {
+        index: true,
+        Component: CompanyDashboard,
+      },
+      {
+        path: 'tasks/create',
+        Component: CreateTask,
+      },
+      {
+        path: 'tasks/:taskId/approval',
+        Component: TaskApproval,
+      },
+      {
+        path: 'top-students',
+        Component: TopStudents,
+      },
+      {
+        path: 'completed',
+        Component: CompletedProjects,
+      },
+    ],
+  },
+]);

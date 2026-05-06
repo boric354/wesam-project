@@ -1,0 +1,223 @@
+:root {
+  /* Wesam (وسام) Brand System */
+  --font-size: 16px;
+
+  /* Typography - Bilingual */
+  --font-display-en: 'DM Sans', system-ui, sans-serif;
+  --font-body-en: 'Work Sans', system-ui, sans-serif;
+  --font-display-ar: 'IBM Plex Sans Arabic', 'Tajawal', system-ui, sans-serif;
+  --font-body-ar: 'Tajawal', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+
+  /* Wesam Brand Colors */
+  --wesam-blue: #1E40AF;
+  --wesam-blue-light: #3B82F6;
+  --wesam-blue-dark: #1E3A8A;
+  --wesam-green: #10B981;
+  --wesam-green-light: #34D399;
+  --wesam-green-dark: #059669;
+  --wesam-orange: #F97316;
+  --wesam-red: #EF4444;
+  --wesam-slate: #64748B;
+  --wesam-bg: #F9FAFB;
+  --wesam-bg-alt: #F3F4F6;
+
+  /* Semantic Colors (Wesam) */
+  --background: #ffffff;
+  --foreground: #0F172A;
+  --card: #ffffff;
+  --card-foreground: #0F172A;
+  --popover: #ffffff;
+  --popover-foreground: #0F172A;
+  --primary: var(--wesam-blue);
+  --primary-foreground: #ffffff;
+  --secondary: var(--wesam-green);
+  --secondary-foreground: #ffffff;
+  --muted: #F1F5F9;
+  --muted-foreground: var(--wesam-slate);
+  --accent: var(--wesam-blue-light);
+  --accent-foreground: #ffffff;
+  --destructive: var(--wesam-red);
+  --destructive-foreground: #ffffff;
+  --border: #E2E8F0;
+  --input: transparent;
+  --input-background: var(--wesam-bg);
+  --switch-background: #CBD5E1;
+  --font-weight-medium: 500;
+  --font-weight-normal: 400;
+  --ring: var(--wesam-blue);
+
+  /* Status Colors */
+  --status-pending: var(--wesam-orange);
+  --status-approved: var(--wesam-green);
+  --status-rejected: var(--wesam-red);
+  --status-draft: var(--wesam-slate);
+
+  /* Charts */
+  --chart-1: var(--wesam-blue);
+  --chart-2: var(--wesam-green);
+  --chart-3: var(--wesam-orange);
+  --chart-4: #8B5CF6;
+  --chart-5: #EC4899;
+
+  --radius: 0.75rem;
+  --sidebar: var(--wesam-bg);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--wesam-blue);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--wesam-bg-alt);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--wesam-blue);
+
+  /* Bootstrap overrides */
+  --bs-primary: var(--wesam-blue);
+  --bs-primary-rgb: 30, 64, 175;
+  --bs-secondary: var(--wesam-green);
+  --bs-secondary-rgb: 16, 185, 129;
+  --bs-success: var(--wesam-green);
+  --bs-danger: var(--wesam-red);
+  --bs-warning: var(--wesam-orange);
+  --bs-info: var(--wesam-blue-light);
+  --bs-light: var(--wesam-bg);
+  --bs-dark: var(--foreground);
+  --bs-body-bg: var(--background);
+  --bs-body-color: var(--foreground);
+  --bs-border-color: var(--border);
+  --bs-border-radius: var(--radius);
+  --bs-border-radius-sm: calc(var(--radius) - 4px);
+  --bs-border-radius-lg: calc(var(--radius) + 4px);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body-en);
+  font-size: var(--font-size);
+}
+
+/* Bilingual Support */
+[lang="ar"],
+[dir="rtl"],
+.rtl {
+  font-family: var(--font-body-ar);
+  direction: rtl;
+}
+
+[lang="ar"] h1,
+[lang="ar"] h2,
+[lang="ar"] h3,
+[lang="ar"] h4,
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] h4 {
+  font-family: var(--font-display-ar);
+}
+
+h1 {
+  font-size: 2rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+}
+
+h2 {
+  font-size: 1.75rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+}
+
+h3 {
+  font-size: 1.5rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+}
+
+h4 {
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+}
+
+label {
+  font-size: 1rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+}
+
+button {
+  font-size: 1rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+}
+
+input {
+  font-size: 1rem;
+  font-weight: var(--font-weight-normal);
+  line-height: 1.5;
+}
+
+/* Utility classes */
+.bg-wesam-blue {
+  background-color: var(--wesam-blue);
+}
+
+.bg-wesam-green {
+  background-color: var(--wesam-green);
+}
+
+.bg-wesam-orange {
+  background-color: var(--wesam-orange);
+}
+
+.bg-wesam-red {
+  background-color: var(--wesam-red);
+}
+
+.text-wesam-blue {
+  color: var(--wesam-blue);
+}
+
+.text-wesam-green {
+  color: var(--wesam-green);
+}
+
+.text-wesam-orange {
+  color: var(--wesam-orange);
+}
+
+.text-wesam-red {
+  color: var(--wesam-red);
+}
+
+.text-wesam-slate {
+  color: var(--wesam-slate);
+}
+
+.border-wesam {
+  border-color: var(--border);
+}
+
+.rounded-wesam {
+  border-radius: var(--radius);
+}
+
+/* Status badges */
+.badge-pending {
+  background-color: var(--status-pending);
+  color: white;
+}
+
+.badge-approved {
+  background-color: var(--status-approved);
+  color: white;
+}
+
+.badge-rejected {
+  background-color: var(--status-rejected);
+  color: white;
+}
+
+.badge-draft {
+  background-color: var(--status-draft);
+  color: white;
+}
