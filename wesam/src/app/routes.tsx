@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router';
+import { ProtectedRoute } from './components/ProtectedRoute';
 
 // Entry Flow
 import Landing from './pages/Landing';
@@ -32,116 +33,55 @@ import Contact from './pages/Contact';
 import Settings from './pages/Settings';
 
 export const router = createBrowserRouter([
-  // Public Pages
-  {
-    path: '/',
-    Component: Landing,
-  },
-  {
-    path: '/how-it-works',
-    Component: HowItWorks,
-  },
-  {
-    path: '/about',
-    Component: About,
-  },
-  {
-    path: '/contact',
-    Component: Contact,
-  },
+  // ── Public Pages ──────────────────────────────────────────────────────────
+  { path: '/', Component: Landing },
+  { path: '/how-it-works', Component: HowItWorks },
+  { path: '/about', Component: About },
+  { path: '/contact', Component: Contact },
+  { path: '/role-selection', Component: RoleSelection },
 
-  // Auth Flow
-  {
-    path: '/role-selection',
-    Component: RoleSelection,
-  },
-  {
-    path: '/auth/student',
-    Component: AuthStudent,
-  },
-  {
-    path: '/auth/company',
-    Component: AuthCompany,
-  },
-  {
-    path: '/forgot-password',
-    Component: ForgotPassword,
-  },
+  // ── Auth Flow ─────────────────────────────────────────────────────────────
+  { path: '/auth/student', Component: AuthStudent },
+  { path: '/auth/company', Component: AuthCompany },
+  { path: '/forgot-password', Component: ForgotPassword },
 
-  // Shared Pages
-  {
-    path: '/task/:taskId',
-    Component: TaskDetail,
-  },
-  {
-    path: '/company/:companyId/profile',
-    Component: CompanyProfile,
-  },
-  {
-    path: '/settings',
-    Component: Settings,
-  },
+  // ── Shared Authenticated Pages ─────────────────────────────────────────────
+  { path: '/task/:taskId', Component: TaskDetail },
+  { path: '/company/:companyId/profile', Component: CompanyProfile },
+  { path: '/settings', Component: Settings },
 
-  // Student Pages (Standalone Routes)
+  // ── Student-Only Routes ────────────────────────────────────────────────────
   {
-    path: '/tasks',
-    Component: AvailableTasks,
-  },
-  {
-    path: '/applications',
-    Component: MyApplications,
-  },
-  {
-    path: '/completed',
-    Component: CompletedTasks,
-  },
-  {
-    path: '/earnings',
-    Component: Earnings,
-  },
-
-  // Student Portal
-  {
-    path: '/student',
+    element: <ProtectedRoute requiredRole="student" />,
     children: [
+      { path: '/tasks', Component: AvailableTasks },
+      { path: '/applications', Component: MyApplications },
+      { path: '/completed', Component: CompletedTasks },
+      { path: '/earnings', Component: Earnings },
       {
-        index: true,
-        Component: StudentDashboard,
-      },
-      {
-        path: 'profile',
-        Component: StudentProfile,
-      },
-      {
-        path: 'profile/edit',
-        Component: EditStudentProfile,
+        path: '/student',
+        children: [
+          { index: true, Component: StudentDashboard },
+          { path: 'profile', Component: StudentProfile },
+          { path: 'profile/edit', Component: EditStudentProfile },
+        ],
       },
     ],
   },
 
-  // Company Portal
+  // ── Company-Only Routes ────────────────────────────────────────────────────
   {
-    path: '/company',
+    element: <ProtectedRoute requiredRole="company" />,
     children: [
       {
-        index: true,
-        Component: CompanyDashboard,
-      },
-      {
-        path: 'tasks/create',
-        Component: CreateTask,
-      },
-      {
-        path: 'tasks/:taskId/approval',
-        Component: TaskApproval,
-      },
-      {
-        path: 'top-students',
-        Component: TopStudents,
-      },
-      {
-        path: 'completed',
-        Component: CompletedProjects,
+        path: '/company',
+        children: [
+          { index: true, Component: CompanyDashboard },
+          { path: 'tasks/create', Component: CreateTask },
+          { path: 'tasks/:taskId/approval', Component: TaskApproval },
+          { path: 'top-students', Component: TopStudents },
+          { path: 'completed', Component: CompletedProjects },
+        ],
       },
     ],
   },

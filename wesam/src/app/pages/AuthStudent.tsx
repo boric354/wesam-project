@@ -9,6 +9,7 @@ import axios from 'axios';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useAuth } from '../contexts/AuthContext';
 import { Button } from '../components/Button';
 import { LanguageToggle } from '../components/LanguageToggle';
 import { motion } from 'motion/react';
@@ -18,6 +19,7 @@ const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api';
 
 export default function AuthStudent() {
   const { t, language } = useLanguage();
+  const { setAuth } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [showPassword, setShowPassword] = useState(false);
@@ -46,11 +48,7 @@ export default function AuthStudent() {
 
     try {
       const response = await axios.post(url, payload);
-
-      localStorage.setItem('auth_token', response.data.access_token);
-      localStorage.setItem('user_data', JSON.stringify(response.data.user));
-      localStorage.setItem('user_role', 'student');
-
+      setAuth(response.data.access_token, response.data.user, 'student');
       navigate('/student');
     } catch (err: any) {
       const msg = err.response?.data?.message

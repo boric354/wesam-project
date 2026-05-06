@@ -9,6 +9,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useAuth } from '../contexts/AuthContext';
 import { Navbar } from '../components/Navbar';
 import { TaskCard } from '../components/TaskCard';
 import { motion } from 'motion/react';
@@ -17,9 +18,7 @@ import { tasks } from '../data/mockData';
 
 export default function StudentDashboard() {
   const { t, language } = useLanguage();
-  
-  // 1. Get the real user data we saved during login
-  const user = JSON.parse(localStorage.getItem('user_data') || '{"name": "Student"}');
+  const { user } = useAuth();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);

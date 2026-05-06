@@ -8,6 +8,7 @@
 
 import { useNavigate, Link } from 'react-router';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useAuth } from '../contexts/AuthContext';
 import { Navbar } from '../components/Navbar';
 import { Badge } from '../components/Badge';
 import { motion } from 'motion/react';
@@ -34,8 +35,7 @@ import {
 export default function CompanyDashboard() {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
-  const user = JSON.parse(localStorage.getItem('user_data') || '{"name": "Company"}');	
-  // Mock company ID (in real app, get from auth)
+  const { user } = useAuth();
   const companyId = 'c1';
 
   // Get tasks by status
@@ -81,7 +81,7 @@ export default function CompanyDashboard() {
 
   return (
     <div className="min-vh-100" style={{ backgroundColor: 'var(--wesam-bg)' }}>
-      <Navbar variant="dashboard" userRole="company" user={user} />
+      <Navbar variant="dashboard" userRole="company" />
 
       <div className="container py-4" style={{ maxWidth: '1200px' }}>
         {/* Header */}
