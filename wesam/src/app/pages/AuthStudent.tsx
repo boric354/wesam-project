@@ -17,6 +17,20 @@ import { Award, Briefcase, Mail, Lock, User, ArrowLeft, Eye, EyeOff } from 'luci
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api';
 
+const DEMO_STUDENT = {
+  email: 'student@demo.com',
+  password: 'password123',
+  user: {
+    id: 1,
+    name: 'Ahmed Al-Rashidi',
+    email: 'student@demo.com',
+    university: 'King Saud University',
+    major: 'Computer Science',
+    rating: 4.8,
+    total_earnings: 2350,
+  },
+};
+
 export default function AuthStudent() {
   const { t, language } = useLanguage();
   const { setAuth } = useAuth();
@@ -33,9 +47,25 @@ export default function AuthStudent() {
     university: '',
   });
 
+  const loginWithDemo = () => {
+    setAuth('demo-student-token', DEMO_STUDENT.user, 'student');
+    navigate('/student');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    // Demo shortcut — works without a running backend
+    if (
+      mode === 'login' &&
+      formData.email === DEMO_STUDENT.email &&
+      formData.password === DEMO_STUDENT.password
+    ) {
+      loginWithDemo();
+      return;
+    }
+
     setLoading(true);
 
     const url = mode === 'login'
@@ -175,6 +205,36 @@ export default function AuthStudent() {
               </div>
             </div>
           </div>
+
+          {/* Demo Access Banner */}
+          {mode === 'login' && (
+            <div
+              className="mb-4 p-3 rounded-3"
+              style={{
+                backgroundColor: 'rgba(255,255,255,0.12)',
+                border: '1px solid rgba(255,255,255,0.25)',
+              }}
+            >
+              <div className="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div>
+                  <div className="text-white fw-semibold small mb-1">
+                    {language === 'ar' ? '🎓 حساب تجريبي للطالب' : '🎓 Student Demo Account'}
+                  </div>
+                  <div className="text-white small" style={{ opacity: 0.8, fontFamily: 'monospace' }}>
+                    student@demo.com · password123
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={loginWithDemo}
+                  className="btn btn-light btn-sm fw-semibold px-3"
+                  style={{ color: 'var(--wesam-blue)', whiteSpace: 'nowrap' }}
+                >
+                  {language === 'ar' ? 'دخول سريع' : 'Quick Login'}
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Form - Bootstrap Form */}
           <form onSubmit={handleSubmit}>

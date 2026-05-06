@@ -17,6 +17,19 @@ import { Award, Building2, Mail, Lock, User, ArrowLeft, Eye, EyeOff, Briefcase }
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api';
 
+const DEMO_COMPANY = {
+  email: 'company@demo.com',
+  password: 'password123',
+  user: {
+    id: 1,
+    name: 'TechVision Saudi',
+    contact_person: 'Sara Al-Ghamdi',
+    email: 'company@demo.com',
+    industry: 'Technology',
+    rating: 4.9,
+  },
+};
+
 export default function AuthCompany() {
   const { t, language } = useLanguage();
   const { setAuth } = useAuth();
@@ -34,9 +47,25 @@ export default function AuthCompany() {
     industry: '',
   });
 
+  const loginWithDemo = () => {
+    setAuth('demo-company-token', DEMO_COMPANY.user, 'company');
+    navigate('/company');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+
+    // Demo shortcut — works without a running backend
+    if (
+      mode === 'login' &&
+      formData.email === DEMO_COMPANY.email &&
+      formData.password === DEMO_COMPANY.password
+    ) {
+      loginWithDemo();
+      return;
+    }
+
     setLoading(true);
 
     const url = mode === 'login'
@@ -147,6 +176,36 @@ export default function AuthCompany() {
               </div>
             </div>
           </div>
+
+          {/* Demo Access Banner */}
+          {mode === 'login' && (
+            <div
+              className="mb-4 p-3 rounded-3"
+              style={{
+                backgroundColor: 'rgba(255,255,255,0.12)',
+                border: '1px solid rgba(255,255,255,0.25)',
+              }}
+            >
+              <div className="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div>
+                  <div className="text-white fw-semibold small mb-1">
+                    {language === 'ar' ? '🏢 حساب تجريبي للشركة' : '🏢 Company Demo Account'}
+                  </div>
+                  <div className="text-white small" style={{ opacity: 0.8, fontFamily: 'monospace' }}>
+                    company@demo.com · password123
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={loginWithDemo}
+                  className="btn btn-light btn-sm fw-semibold px-3"
+                  style={{ color: 'var(--wesam-green)', whiteSpace: 'nowrap' }}
+                >
+                  {language === 'ar' ? 'دخول سريع' : 'Quick Login'}
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Form */}
           <form onSubmit={handleSubmit}>
