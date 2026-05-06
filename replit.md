@@ -41,10 +41,16 @@ A React + Vite frontend paired with a Laravel 11 REST API backend — a freelanc
 
 ## Product
 
-- Students: register/login, browse posted tasks, apply, track earnings, earn badges
-- Companies: register/login, post tasks, review applications, approve/pay
+- Students: register/login, browse tasks, apply, track earnings, earn badges, Skills Passport, SIT Tool
+- Companies: register/login, post tasks, review applications, approve/pay, browse Student Directory
+- Skills Passport (`/student/passport`): verifiable digital passport with skill levels (Bronze→Platinum), QR code, employment readiness score, job market matching
+- SIT Tool (`/sit-tool`): AI-style skill mapper — paste a task description, get standardized job-unit skill codes + job matches
+- Student Directory (`/company/students`): filterable talent grid with invite-to-apply modal
+- Notifications (`/notifications`): filterable notification center (payments, messages, approvals, revisions)
+- Messages (`/messages`): two-pane chat with conversation list, read receipts, send
+- Onboarding (`/onboarding`): multi-step wizard for first-time students (3 steps) and companies (2 steps)
+- Navbar: bell icon (unread badge), messages icon (unread badge), Passport link, SIT Tool link, Students link
 - Multi-screen design system with AR/EN switching throughout
-- React Router navigation between student portal, company portal, and public pages
 
 ## Demo Accounts (for prototype testing)
 

@@ -16,6 +16,8 @@ import AvailableTasks from './pages/AvailableTasks';
 import MyApplications from './pages/MyApplications';
 import CompletedTasks from './pages/CompletedTasks';
 import Earnings from './pages/Earnings';
+import SkillsPassport from './pages/SkillsPassport';
+import SITTool from './pages/SITTool';
 
 // Company Pages
 import CompanyDashboard from './pages/CompanyDashboard';
@@ -24,6 +26,7 @@ import TaskApproval from './pages/TaskApproval';
 import TopStudents from './pages/TopStudents';
 import CompletedProjects from './pages/CompletedProjects';
 import CreateTask from './pages/CreateTask';
+import StudentDirectory from './pages/StudentDirectory';
 
 // Shared Pages
 import TaskDetail from './pages/TaskDetail';
@@ -31,6 +34,9 @@ import HowItWorks from './pages/HowItWorks';
 import About from './pages/About';
 import Contact from './pages/Contact';
 import Settings from './pages/Settings';
+import Notifications from './pages/Notifications';
+import Messages from './pages/Messages';
+import Onboarding from './pages/Onboarding';
 
 export const router = createBrowserRouter([
   // ── Public Pages ──────────────────────────────────────────────────────────
@@ -46,9 +52,15 @@ export const router = createBrowserRouter([
   { path: '/forgot-password', Component: ForgotPassword },
 
   // ── Shared Authenticated Pages ─────────────────────────────────────────────
+  // ── Onboarding (accessible after auth) ────────────────────────────────────
+  { path: '/onboarding', Component: Onboarding },
+
+  // ── Shared Authenticated Pages ─────────────────────────────────────────────
   { path: '/task/:taskId', Component: TaskDetail },
   { path: '/company/:companyId/profile', Component: CompanyProfile },
   { path: '/settings', Component: Settings },
+  { path: '/notifications', Component: Notifications },
+  { path: '/messages', Component: Messages },
 
   // ── Student-Only Routes ────────────────────────────────────────────────────
   {
@@ -58,12 +70,14 @@ export const router = createBrowserRouter([
       { path: '/applications', Component: MyApplications },
       { path: '/completed', Component: CompletedTasks },
       { path: '/earnings', Component: Earnings },
+      { path: '/sit-tool', Component: SITTool },
       {
         path: '/student',
         children: [
           { index: true, Component: StudentDashboard },
           { path: 'profile', Component: StudentProfile },
           { path: 'profile/edit', Component: EditStudentProfile },
+          { path: 'passport', Component: SkillsPassport },
         ],
       },
     ],
@@ -81,6 +95,7 @@ export const router = createBrowserRouter([
           { path: 'tasks/:taskId/approval', Component: TaskApproval },
           { path: 'top-students', Component: TopStudents },
           { path: 'completed', Component: CompletedProjects },
+          { path: 'students', Component: StudentDirectory },
         ],
       },
     ],
