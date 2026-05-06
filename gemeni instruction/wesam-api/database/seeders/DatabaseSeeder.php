@@ -6,13 +6,10 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // This tells Laravel to run your specific Wesam data seeders
         $this->call([
+            DemoAccountSeeder::class, // Must run first — TaskSeeder needs a company
             BadgeSeeder::class,
             TaskSeeder::class,
         ]);

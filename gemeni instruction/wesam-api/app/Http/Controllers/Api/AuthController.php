@@ -3,67 +3,139 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Company;
 use App\Models\Student;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Validator;
 
 class AuthController extends Controller
 {
-    public function register(Request $request)
-{
-    $validator = Validator::make($request->all(), [
-        'name' => 'required|string|max:255',
-        'email' => 'required|string|email|max:255|unique:students',
-        'password' => 'required|string|min:8',
-        'university' => 'required|string|max:255', // 1. Add this validation rule
-    ]);
+    // ─── Student Register ──────────────────────────────────────────────────────
 
-    if ($validator->fails()) {
-        return response()->json($validator->errors(), 422);
-    }
-
-    $student = Student::create([
-        'name' => $request->name,
-        'email' => $request->email,
-        'password' => Hash::make($request->password),
-        'university' => $request->university, // 2. Map the request data here
-    ]);
-
-    $token = $student->createToken('auth_token')->plainTextToken;
-
-    return response()->json([
-        'message' => 'Student registered successfully',
-        'student' => $student,
-        'access_token' => $token,
-        'token_type' => 'Bearer',
-    ]);
-}
-	public function login(Request $request)
+    public function registerStudent(Request $request)
     {
-        // 1. Validate the incoming request
-        $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
+        $validated = $request->validate([
+            'name'                  => 'required|string|max:255',
+            'email'                 => 'required|email|max:255|unique:students,email',
+            'password'              => 'required|string|min:8|confirmed',
+            'university'            => 'required|string|max:255',
         ]);
 
-        // 2. Find the student by email
+        $validated['password'] = Hash::make($validated['password']);
+
+        $student = Student::create($validated);
+
+        $token = $student->createToken('student-auth')->plainTextToken;
+
+        return response()->json([
+            'message'      => 'Student registered successfully.',
+            'role'         => 'student',
+            'user'         => $student,
+            'access_token' => $token,
+            'token_type'   => 'Bearer',
+        ], 201);
+    }
+
+    // ─── Student Login ─────────────────────────────────────────────────────────
+
+    public function loginStudent(Request $request)
+    {
+        $request->validate([
+            'email'    => 'required|email',
+            'password' => 'required|string',
+        ]);
+
         $student = Student::where('email', $request->email)->first();
 
-        // 3. Check if student exists and the password matches the hashed version in the database
         if (! $student || ! Hash::check($request->password, $student->password)) {
-            return response()->json(['message' => 'Invalid login details'], 401);
+            return response()->json(['message' => 'Invalid credentials.'], 401);
         }
 
-        // 4. Create a fresh digital "key" (token) for this session
-        $token = $student->createToken('auth_token')->plainTextToken;
+        if ($student->is_suspended) {
+            return response()->json(['message' => 'This account has been suspended.'], 403);
+        }
 
-        // Inside public function login(Request $request)
-return response()->json([
-    'message' => 'Login successful',
-    'student' => $student, // Add this line so the frontend knows your name!
-    'access_token' => $token,
-    'token_type' => 'Bearer',
-]);
+        // Revoke all previous tokens before issuing a new one
+        $student->tokens()->delete();
+
+        $token = $student->createToken('student-auth')->plainTextToken;
+
+        return response()->json([
+            'message'      => 'Login successful.',
+            'role'         => 'student',
+            'user'         => $student,
+            'access_token' => $token,
+            'token_type'   => 'Bearer',
+        ]);
+    }
+
+    // ─── Company Register ──────────────────────────────────────────────────────
+
+    public function registerCompany(Request $request)
+    {
+        $validated = $request->validate([
+            'name'           => 'required|string|max:255',
+            'contact_person' => 'required|string|max:255',
+            'email'          => 'required|email|max:255|unique:companies,email',
+            'password'       => 'required|string|min:8|confirmed',
+            'industry'       => 'nullable|string|max:255',
+            'phone'          => 'nullable|string|max:20',
+        ]);
+
+        $validated['password'] = Hash::make($validated['password']);
+
+        $company = Company::create($validated);
+
+        $token = $company->createToken('company-auth')->plainTextToken;
+
+        return response()->json([
+            'message'      => 'Company registered successfully.',
+            'role'         => 'company',
+            'user'         => $company,
+            'access_token' => $token,
+            'token_type'   => 'Bearer',
+        ], 201);
+    }
+
+    // ─── Company Login ─────────────────────────────────────────────────────────
+
+    public function loginCompany(Request $request)
+    {
+        $request->validate([
+            'email'    => 'required|email',
+            'password' => 'required|string',
+        ]);
+
+        $company = Company::where('email', $request->email)->first();
+
+        if (! $company || ! Hash::check($request->password, $company->password)) {
+            return response()->json(['message' => 'Invalid credentials.'], 401);
+        }
+
+        if ($company->is_suspended) {
+            return response()->json(['message' => 'This company account has been suspended.'], 403);
+        }
+
+        // Revoke all previous tokens before issuing a new one
+        $company->tokens()->delete();
+
+        $token = $company->createToken('company-auth')->plainTextToken;
+
+        return response()->json([
+            'message'      => 'Login successful.',
+            'role'         => 'company',
+            'user'         => $company,
+            'access_token' => $token,
+            'token_type'   => 'Bearer',
+        ]);
+    }
+
+    // ─── Logout ────────────────────────────────────────────────────────────────
+
+    public function logout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json(['message' => 'Logged out successfully.']);
     }
 }

@@ -1,22 +1,30 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\TaskController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// This creates the http://127.0.0.1:8000/api/tasks endpoint
+// ---------- Public Routes ----------
+
+Route::post('/register', [AuthController::class, 'registerStudent']);
+Route::post('/login', [AuthController::class, 'loginStudent']);
+
+Route::post('/company/register', [AuthController::class, 'registerCompany']);
+Route::post('/company/login', [AuthController::class, 'loginCompany']);
+
 Route::get('/tasks', [TaskController::class, 'index']);
 
-use App\Http\Controllers\Api\AuthController;
+// ---------- Protected Routes (Sanctum token required) ----------
 
-// This creates the http://127.0.0.1:8000/api/register endpoint
-Route::post('/register', [AuthController::class, 'register']);
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/user', function (Request $request) {
+        $user = $request->user();
+        return response()->json([
+            'user' => $user,
+            'role' => $user instanceof \App\Models\Company ? 'company' : 'student',
+        ]);
+    });
 
-// This creates the http://127.0.0.1:8000/api/login endpoint
-Route::post('/login', [AuthController::class, 'login']);
-
-use Illuminate\Http\Request;
-
-// This allows the frontend to fetch your real name and data using your token
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+    Route::post('/logout', [AuthController::class, 'logout']);
 });

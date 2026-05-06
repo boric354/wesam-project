@@ -14,40 +14,50 @@ import { LanguageToggle } from '../components/LanguageToggle';
 import { motion } from 'motion/react';
 import { Award, Briefcase, Mail, Lock, User, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 
+const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api';
+
 export default function AuthStudent() {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: '',
+    password_confirmation: '',
     university: '',
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
+    setLoading(true);
 
-    // Determine which URL to hit based on the mode (Login or Signup)
-    const url = mode === 'login' 
-      ? 'http://localhost:8000/api/login' 
-      : 'http://localhost:8000/api/register';
+    const url = mode === 'login'
+      ? `${API_URL}/login`
+      : `${API_URL}/register`;
+
+    const payload = mode === 'login'
+      ? { email: formData.email, password: formData.password }
+      : formData;
 
     try {
-      const response = await axios.post(url, formData);
+      const response = await axios.post(url, payload);
 
-      // Save the digital key (token) so the browser remembers you
       localStorage.setItem('auth_token', response.data.access_token);
-      
-      // Save the user data temporarily to fix the name issue immediately
-      localStorage.setItem('user_data', JSON.stringify(response.data.student || response.data.user));
+      localStorage.setItem('user_data', JSON.stringify(response.data.user));
+      localStorage.setItem('user_role', 'student');
 
-      // Redirect to the dashboard
       navigate('/student');
-    } catch (error: any) {
-      console.error("Auth Error:", error.response?.data);
-      alert(language === 'ar' ? 'حدث خطأ في المصادقة' : 'Authentication failed');
+    } catch (err: any) {
+      const msg = err.response?.data?.message
+        ?? (language === 'ar' ? 'حدث خطأ في المصادقة' : 'Authentication failed. Please check your details.');
+      setError(msg);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -170,6 +180,11 @@ export default function AuthStudent() {
 
           {/* Form - Bootstrap Form */}
           <form onSubmit={handleSubmit}>
+            {error && (
+              <div className="alert mb-3 p-3 rounded" style={{ backgroundColor: 'rgba(220,53,69,0.2)', border: '1px solid rgba(220,53,69,0.4)', color: 'white' }}>
+                {error}
+              </div>
+            )}
             {mode === 'signup' && (
               <>
                 <div className="mb-3">
@@ -218,18 +233,27 @@ export default function AuthStudent() {
                       onChange={(e) => setFormData({ ...formData, university: e.target.value })}
                       placeholder={language === 'ar' ? 'مثال: جامعة الملك سعود' : 'e.g., King Saud University'}
                       required
-                      style={{
-                        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                        border: '1px solid rgba(255, 255, 255, 0.2)',
-                        color: 'white',
-                      }}
-                      onFocus={(e) => {
-                        e.currentTarget.style.outline = 'none';
-                        e.currentTarget.style.boxShadow = '0 0 0 0.25rem rgba(255, 255, 255, 0.5)';
-                      }}
-                      onBlur={(e) => {
-                        e.currentTarget.style.boxShadow = 'none';
-                      }}
+                      style={{ backgroundColor: 'rgba(255, 255, 255, 0.1)', border: '1px solid rgba(255, 255, 255, 0.2)', color: 'white' }}
+                    />
+                  </div>
+                </div>
+
+                <div className="mb-3">
+                  <label className="form-label small text-white" style={{ opacity: 0.9 }}>
+                    {language === 'ar' ? 'تأكيد كلمة المرور' : 'Confirm Password'}
+                  </label>
+                  <div className="position-relative">
+                    <span className="position-absolute top-50 translate-middle-y" style={{ left: '1rem', opacity: 0.6 }}>
+                      <Lock style={{ width: '20px', height: '20px', color: 'white' }} />
+                    </span>
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      className="form-control form-control-lg ps-5 text-white"
+                      value={formData.password_confirmation}
+                      onChange={(e) => setFormData({ ...formData, password_confirmation: e.target.value })}
+                      placeholder="••••••••"
+                      required
+                      style={{ backgroundColor: 'rgba(255, 255, 255, 0.1)', border: '1px solid rgba(255, 255, 255, 0.2)', color: 'white' }}
                     />
                   </div>
                 </div>
@@ -310,10 +334,13 @@ export default function AuthStudent() {
 
             <button
               type="submit"
+              disabled={loading}
               className="btn btn-light btn-lg w-100 fw-semibold shadow-lg"
-              style={{ color: 'var(--wesam-blue)' }}
+              style={{ color: 'var(--wesam-blue)', opacity: loading ? 0.7 : 1 }}
             >
-              {mode === 'login' ? t('auth.login') : t('auth.signup')}
+              {loading
+                ? (language === 'ar' ? 'جارٍ التحميل...' : 'Please wait...')
+                : (mode === 'login' ? t('auth.login') : t('auth.signup'))}
             </button>
 
             {mode === 'login' && (
