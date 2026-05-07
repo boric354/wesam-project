@@ -1,0 +1,55 @@
+You are a senior full-stack developer and professional UI/UX designer.
+
+I attached screenshots/images of the current navigation bar and existing pages. Carefully analyze them before making any changes.
+
+Important:
+
+Do NOT blindly copy or recreate the designs exactly as shown in the screenshots.
+If any section, layout, wording, spacing, styling, or navigation flow looks unprofessional, outdated, cluttered, inconsistent, or bad for UX, improve it using modern design best practices.
+Keep the overall brand/style direction consistent while upgrading the quality and professionalism of the UI.
+
+Your tasks:
+
+Analyze the attached navbar screenshots and current project structure.
+Identify missing pages, broken navigation items, incomplete sections, and UX inconsistencies.
+Ensure the website properly includes and connects:
+Company section
+Landing page
+Students section
+If pages are missing, create them completely from scratch.
+Improve navigation hierarchy and user flow where needed.
+Make all pages fully functional, responsive, and production-ready.
+Fix poor spacing, typography, alignment, button styles, responsiveness, and visual consistency.
+Improve the design if something looks amateur or not modern.
+Ensure the navbar works correctly on:
+Desktop
+Tablet
+Mobile
+Add proper hover states, active states, transitions, and accessibility improvements.
+
+Technical requirements:
+
+Reuse components where appropriate
+Maintain clean architecture and scalable code
+Preserve existing branding/colors unless they hurt the design quality
+Ensure proper routing/navigation
+Fix broken links and empty sections
+Add placeholder content where necessary
+Follow modern UI/UX standards
+
+Before implementation:
+
+First review the screenshots carefully
+Explain what looks good and what should be improved
+List all missing pages/features
+Propose an improved navbar/site structure
+Then implement the changes step-by-step
+
+Output format:
+
+UI/UX review of screenshots
+Missing pages/features
+Improved navigation structure
+Implementation plan
+Code updates
+Final QA checklist
