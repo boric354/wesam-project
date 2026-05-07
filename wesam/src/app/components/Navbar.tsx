@@ -165,7 +165,7 @@ export function Navbar({ variant = 'landing', userRole }: NavbarProps) {
         </Link>
 
         {/* ── Desktop Nav Links ─────────────────────────────────────────────── */}
-        <div className="navbar-nav mx-auto d-none d-lg-flex gap-1 align-items-center">
+        <div className="navbar-nav mx-auto d-none d-lg-flex gap-1 align-items-center" style={{ flexDirection: 'row' }}>
           {activeLinks.map(link => {
             const active = (link as any).exact
               ? location.pathname === link.to
