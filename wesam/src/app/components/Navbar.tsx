@@ -1,54 +1,135 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAuth } from '../contexts/AuthContext';
 import { LanguageToggle } from './LanguageToggle';
-import { Award, User, LayoutDashboard, UserCircle, Settings, LogOut, ChevronDown, Bell, MessageSquare } from 'lucide-react';
+import {
+  Award, User, LayoutDashboard, UserCircle, Settings, LogOut,
+  ChevronDown, Bell, MessageSquare, CheckCircle, DollarSign,
+  ArrowUpRight, RefreshCw,
+} from 'lucide-react';
 
-// Mock unread counts — in production these come from a context/API
 const UNREAD_NOTIFS = 3;
 const UNREAD_MESSAGES = 2;
+
+const PREVIEW_NOTIFS = [
+  { icon: <DollarSign style={{ width: '14px', height: '14px' }} />, color: '#059669', bg: '#F0FDF4', title: { en: 'Payment Released', ar: 'تم إصدار الدفعة' }, body: { en: 'TechVision released 1,140 SAR', ar: 'أصدرت TechVision مبلغ 1,140 ريال' }, time: '5m', read: false },
+  { icon: <CheckCircle style={{ width: '14px', height: '14px' }} />, color: '#059669', bg: '#F0FDF4', title: { en: 'Work Approved', ar: 'تمت الموافقة' }, body: { en: 'FinTech Arabia approved your work', ar: 'وافقت FinTech Arabia على عملك' }, time: '1h', read: false },
+  { icon: <RefreshCw style={{ width: '14px', height: '14px' }} />, color: '#D97706', bg: '#FFF7ED', title: { en: 'Revision Requested', ar: 'طُلبت مراجعة' }, body: { en: 'Creative Studios: check feedback', ar: 'Creative Studios: راجع الملاحظات' }, time: '2h', read: true },
+];
+
+const PREVIEW_MESSAGES = [
+  { name: 'TechVision Saudi', task: { en: 'Build React Dashboard', ar: 'بناء لوحة تحكم React' }, last: { en: 'Can you share your portfolio?', ar: 'هل يمكنك مشاركة محفظتك؟' }, time: '2m', unread: 2 },
+  { name: 'Green Energy KSA', task: { en: 'Dashboard Design', ar: 'تصميم لوحة التحكم' }, last: { en: 'The design looks perfect!', ar: 'التصميم رائع!' }, time: '1h', unread: 0 },
+];
 
 interface NavbarProps {
   variant?: 'landing' | 'dashboard';
   userRole?: 'student' | 'company';
 }
 
+type OpenPanel = 'messages' | 'notifications' | 'profile' | null;
+
 export function Navbar({ variant = 'landing', userRole }: NavbarProps) {
   const { t, language } = useLanguage();
   const { user, role, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const ar = language === 'ar';
+
+  const [openPanel, setOpenPanel] = useState<OpenPanel>(null);
+  const navRef = useRef<HTMLDivElement>(null);
 
   const isActive = (path: string) => location.pathname === path || location.pathname.startsWith(path + '/');
   const effectiveRole = role ?? userRole;
 
+  const toggle = (panel: OpenPanel) =>
+    setOpenPanel(prev => (prev === panel ? null : panel));
+
+  // Close all panels when clicking outside
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenPanel(null);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  // Close panels on route change
+  useEffect(() => { setOpenPanel(null); }, [location.pathname]);
+
   const handleLogout = () => {
-    setIsDropdownOpen(false);
+    setOpenPanel(null);
     logout();
     navigate('/role-selection', { replace: true });
   };
 
+  const IconBtn = ({
+    panel, icon, badge, activeColor = 'var(--wesam-blue)', activeBg = '#EFF6FF',
+  }: {
+    panel: OpenPanel; icon: React.ReactNode; badge?: number;
+    activeColor?: string; activeBg?: string;
+  }) => {
+    const active = openPanel === panel;
+    return (
+      <button
+        onClick={() => toggle(panel)}
+        className="position-relative d-flex align-items-center justify-content-center border-0"
+        style={{
+          width: '38px', height: '38px', borderRadius: '50%',
+          backgroundColor: active ? activeBg : 'transparent',
+          border: `1px solid var(--border)`,
+          outline: 'none',
+          transition: 'background-color 0.15s, transform 0.15s',
+          transform: active ? 'scale(0.88)' : 'scale(1)',
+          cursor: 'pointer',
+          flexShrink: 0,
+        }}
+        onMouseEnter={e => { if (!active) (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--wesam-bg)'; }}
+        onMouseLeave={e => { if (!active) (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'; }}
+      >
+        {/* Cloned icon with dynamic color */}
+        <span style={{ color: active ? activeColor : 'var(--muted-foreground)', display: 'flex' }}>{icon}</span>
+
+        {badge != null && badge > 0 && (
+          <span
+            className="position-absolute d-flex align-items-center justify-content-center rounded-circle"
+            style={{
+              width: '16px', height: '16px', backgroundColor: '#EF4444',
+              color: 'white', fontSize: '0.6rem', fontWeight: 700,
+              top: '-2px', right: '-2px', border: '2px solid white',
+              transition: 'transform 0.15s',
+              transform: active ? 'scale(0)' : 'scale(1)',
+            }}
+          >
+            {badge}
+          </span>
+        )}
+      </button>
+    );
+  };
+
   return (
-    <nav className="navbar navbar-expand-lg bg-white border-bottom shadow-sm sticky-top" style={{ borderColor: 'var(--border)', backdropFilter: 'blur(4px)' }}>
+    <nav
+      ref={navRef}
+      className="navbar navbar-expand-lg bg-white border-bottom shadow-sm sticky-top"
+      style={{ borderColor: 'var(--border)', backdropFilter: 'blur(4px)', zIndex: 1100 }}
+    >
       <div className="container-fluid px-4">
         {/* Logo */}
         <Link to="/" className="navbar-brand d-flex align-items-center gap-2 text-decoration-none">
           <div
             className="rounded d-flex align-items-center justify-content-center"
-            style={{
-              width: '40px', height: '40px',
-              background: 'linear-gradient(135deg, var(--wesam-blue), var(--wesam-green))',
-              transition: 'transform 0.2s',
-            }}
+            style={{ width: '40px', height: '40px', background: 'linear-gradient(135deg, var(--wesam-blue), var(--wesam-green))', transition: 'transform 0.2s' }}
             onMouseEnter={e => (e.currentTarget.style.transform = 'scale(1.1)')}
             onMouseLeave={e => (e.currentTarget.style.transform = 'scale(1)')}
           >
             <Award className="text-white" style={{ width: '24px', height: '24px' }} />
           </div>
           <span className="fw-bold fs-4" style={{ color: 'var(--foreground)' }}>
-            {language === 'ar' ? 'وسام' : 'Wesam'}
+            {ar ? 'وسام' : 'Wesam'}
           </span>
         </Link>
 
@@ -63,7 +144,7 @@ export function Navbar({ variant = 'landing', userRole }: NavbarProps) {
             ].map(link => (
               <Link key={link.to} to={link.to} className="nav-link fw-medium"
                 style={{ color: isActive(link.to) ? 'var(--wesam-blue)' : 'var(--foreground)' }}>
-                {language === 'ar' ? link.label.ar : link.label.en}
+                {ar ? link.label.ar : link.label.en}
               </Link>
             ))}
           </div>
@@ -76,25 +157,24 @@ export function Navbar({ variant = 'landing', userRole }: NavbarProps) {
               { to: '/student', label: { en: 'Dashboard', ar: 'لوحة التحكم' }, exact: true },
               { to: '/tasks', label: { en: 'Tasks', ar: 'المهام' } },
               { to: '/applications', label: { en: 'Applications', ar: 'طلباتي' } },
-              { to: '/student/passport', label: { en: 'Passport', ar: 'الجواز' } },
+              { to: '/student/passport', label: { en: 'Passport', ar: 'الجواز' }, passport: true },
               { to: '/sit-tool', label: { en: 'SIT Tool', ar: 'أداة SIT' } },
               { to: '/earnings', label: { en: 'Earnings', ar: 'أرباحي' } },
             ].map(link => {
-              const active = link.exact
-                ? location.pathname === link.to
-                : isActive(link.to);
-              const isPassport = link.to === '/student/passport';
+              const active = (link as any).exact ? location.pathname === link.to : isActive(link.to);
+              const isPassport = (link as any).passport;
               return (
-                <Link key={link.to} to={link.to} className="nav-link fw-medium d-flex align-items-center gap-1"
+                <Link key={link.to} to={link.to}
+                  className="nav-link fw-medium d-flex align-items-center gap-1"
                   style={{
                     color: active ? 'var(--wesam-blue)' : 'var(--foreground)',
-                    backgroundColor: isPassport && active ? '#EFF6FF' : isPassport ? '#F5F3FF' : 'transparent',
+                    backgroundColor: isPassport ? (active ? '#EFF6FF' : '#F5F3FF') : 'transparent',
                     borderRadius: '0.4rem',
                     padding: isPassport ? '4px 10px' : undefined,
                     fontWeight: isPassport ? 600 : undefined,
                   }}>
-                  {isPassport && <Award style={{ width: '13px', height: '13px', color: isPassport ? '#7C3AED' : undefined }} />}
-                  {language === 'ar' ? link.label.ar : link.label.en}
+                  {isPassport && <Award style={{ width: '13px', height: '13px', color: '#7C3AED' }} />}
+                  {ar ? link.label.ar : link.label.en}
                 </Link>
               );
             })}
@@ -112,8 +192,8 @@ export function Navbar({ variant = 'landing', userRole }: NavbarProps) {
               { to: '/company/completed', label: { en: 'Completed', ar: 'المكتملة' } },
             ].map(link => (
               <Link key={link.to} to={link.to} className="nav-link fw-medium"
-                style={{ color: (link.exact ? location.pathname === link.to : isActive(link.to)) ? 'var(--wesam-blue)' : 'var(--foreground)' }}>
-                {language === 'ar' ? link.label.ar : link.label.en}
+                style={{ color: ((link as any).exact ? location.pathname === link.to : isActive(link.to)) ? 'var(--wesam-blue)' : 'var(--foreground)' }}>
+                {ar ? link.label.ar : link.label.en}
               </Link>
             ))}
           </div>
@@ -132,70 +212,146 @@ export function Navbar({ variant = 'landing', userRole }: NavbarProps) {
             </Link>
           ) : (
             <>
-              {/* Messages Icon */}
-              <Link to="/messages" className="position-relative d-flex align-items-center justify-content-center text-decoration-none"
-                style={{ width: '38px', height: '38px', borderRadius: '50%', backgroundColor: isActive('/messages') ? '#EFF6FF' : 'transparent', border: '1px solid var(--border)', transition: 'background-color 0.15s' }}
-                onMouseEnter={e => { if (!isActive('/messages')) (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--wesam-bg)'; }}
-                onMouseLeave={e => { if (!isActive('/messages')) (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'; }}>
-                <MessageSquare style={{ width: '17px', height: '17px', color: isActive('/messages') ? 'var(--wesam-blue)' : 'var(--muted-foreground)' }} />
-                {UNREAD_MESSAGES > 0 && (
-                  <span className="position-absolute d-flex align-items-center justify-content-center rounded-circle"
-                    style={{ width: '16px', height: '16px', backgroundColor: '#EF4444', color: 'white', fontSize: '0.6rem', fontWeight: 700, top: '-2px', right: '-2px', border: '2px solid white' }}>
-                    {UNREAD_MESSAGES}
-                  </span>
-                )}
-              </Link>
+              {/* ── Messages Toggle ─────────────────────────── */}
+              <div className="position-relative">
+                <IconBtn panel="messages" icon={<MessageSquare style={{ width: '17px', height: '17px' }} />} badge={UNREAD_MESSAGES} />
 
-              {/* Notifications Bell */}
-              <Link to="/notifications" className="position-relative d-flex align-items-center justify-content-center text-decoration-none"
-                style={{ width: '38px', height: '38px', borderRadius: '50%', backgroundColor: isActive('/notifications') ? '#EFF6FF' : 'transparent', border: '1px solid var(--border)', transition: 'background-color 0.15s' }}
-                onMouseEnter={e => { if (!isActive('/notifications')) (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--wesam-bg)'; }}
-                onMouseLeave={e => { if (!isActive('/notifications')) (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'; }}>
-                <Bell style={{ width: '17px', height: '17px', color: isActive('/notifications') ? 'var(--wesam-blue)' : 'var(--muted-foreground)' }} />
-                {UNREAD_NOTIFS > 0 && (
-                  <span className="position-absolute d-flex align-items-center justify-content-center rounded-circle"
-                    style={{ width: '16px', height: '16px', backgroundColor: '#EF4444', color: 'white', fontSize: '0.6rem', fontWeight: 700, top: '-2px', right: '-2px', border: '2px solid white' }}>
-                    {UNREAD_NOTIFS}
-                  </span>
-                )}
-              </Link>
+                {openPanel === 'messages' && (
+                  <div className="position-absolute bg-white border shadow-lg"
+                    style={{ right: 0, top: '3rem', width: '320px', borderColor: 'var(--border)', borderRadius: '0.875rem', overflow: 'hidden', animation: 'panelIn 0.18s ease-out', zIndex: 1200 }}>
+                    <div className="d-flex align-items-center justify-content-between px-3 py-2 border-bottom"
+                      style={{ backgroundColor: 'var(--wesam-bg)', borderColor: 'var(--border)' }}>
+                      <span className="fw-semibold small" style={{ color: 'var(--foreground)' }}>
+                        {ar ? 'الرسائل' : 'Messages'}
+                      </span>
+                      <span className="badge rounded-pill" style={{ backgroundColor: 'var(--wesam-blue)', color: 'white', fontSize: '0.65rem' }}>
+                        {UNREAD_MESSAGES} {ar ? 'جديد' : 'new'}
+                      </span>
+                    </div>
 
-              {/* Profile Dropdown */}
+                    {PREVIEW_MESSAGES.map((msg, i) => (
+                      <Link key={i} to="/messages"
+                        className="d-flex align-items-start gap-3 px-3 py-2 text-decoration-none"
+                        style={{ borderBottom: i < PREVIEW_MESSAGES.length - 1 ? '1px solid var(--border)' : 'none', backgroundColor: msg.unread > 0 ? '#FAFEFF' : 'white' }}
+                        onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'var(--wesam-bg)')}
+                        onMouseLeave={e => (e.currentTarget.style.backgroundColor = msg.unread > 0 ? '#FAFEFF' : 'white')}>
+                        <div className="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0 fw-bold"
+                          style={{ width: '36px', height: '36px', background: 'linear-gradient(135deg, var(--wesam-blue), var(--wesam-green))', color: 'white', fontSize: '0.9rem' }}>
+                          {msg.name.charAt(0)}
+                        </div>
+                        <div className="flex-fill overflow-hidden">
+                          <div className="d-flex align-items-center justify-content-between">
+                            <span className="fw-semibold" style={{ fontSize: '0.78rem', color: 'var(--foreground)' }}>{msg.name}</span>
+                            <div className="d-flex align-items-center gap-1">
+                              <span style={{ fontSize: '0.65rem', color: 'var(--muted-foreground)' }}>{msg.time}</span>
+                              {msg.unread > 0 && (
+                                <span className="badge rounded-pill" style={{ backgroundColor: 'var(--wesam-blue)', color: 'white', fontSize: '0.6rem' }}>{msg.unread}</span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="text-truncate" style={{ fontSize: '0.7rem', color: 'var(--muted-foreground)', fontWeight: msg.unread > 0 ? 600 : 400 }}>
+                            {ar ? msg.last.ar : msg.last.en}
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+
+                    <Link to="/messages"
+                      className="d-flex align-items-center justify-content-center gap-1 py-2 text-decoration-none"
+                      style={{ backgroundColor: 'var(--wesam-bg)', borderTop: '1px solid var(--border)', fontSize: '0.75rem', color: 'var(--wesam-blue)', fontWeight: 600 }}>
+                      {ar ? 'عرض كل الرسائل' : 'View all messages'}
+                      <ArrowUpRight style={{ width: '12px', height: '12px' }} />
+                    </Link>
+                  </div>
+                )}
+              </div>
+
+              {/* ── Notifications Toggle ─────────────────────── */}
+              <div className="position-relative">
+                <IconBtn panel="notifications" icon={<Bell style={{ width: '17px', height: '17px' }} />} badge={UNREAD_NOTIFS} />
+
+                {openPanel === 'notifications' && (
+                  <div className="position-absolute bg-white border shadow-lg"
+                    style={{ right: 0, top: '3rem', width: '340px', borderColor: 'var(--border)', borderRadius: '0.875rem', overflow: 'hidden', animation: 'panelIn 0.18s ease-out', zIndex: 1200 }}>
+                    <div className="d-flex align-items-center justify-content-between px-3 py-2 border-bottom"
+                      style={{ backgroundColor: 'var(--wesam-bg)', borderColor: 'var(--border)' }}>
+                      <span className="fw-semibold small" style={{ color: 'var(--foreground)' }}>
+                        {ar ? 'الإشعارات' : 'Notifications'}
+                      </span>
+                      <span className="badge rounded-pill" style={{ backgroundColor: '#EF4444', color: 'white', fontSize: '0.65rem' }}>
+                        {UNREAD_NOTIFS} {ar ? 'غير مقروء' : 'unread'}
+                      </span>
+                    </div>
+
+                    {PREVIEW_NOTIFS.map((n, i) => (
+                      <Link key={i} to="/notifications"
+                        className="d-flex align-items-start gap-3 px-3 py-2 text-decoration-none"
+                        style={{ borderBottom: i < PREVIEW_NOTIFS.length - 1 ? '1px solid var(--border)' : 'none', backgroundColor: !n.read ? '#FAFEFF' : 'white' }}
+                        onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'var(--wesam-bg)')}
+                        onMouseLeave={e => (e.currentTarget.style.backgroundColor = !n.read ? '#FAFEFF' : 'white')}>
+                        <div className="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+                          style={{ width: '32px', height: '32px', backgroundColor: n.bg, color: n.color }}>
+                          {n.icon}
+                        </div>
+                        <div className="flex-fill">
+                          <div className="d-flex align-items-center gap-1 mb-0">
+                            {!n.read && <div className="rounded-circle flex-shrink-0" style={{ width: '6px', height: '6px', backgroundColor: 'var(--wesam-blue)' }} />}
+                            <span className="fw-semibold" style={{ fontSize: '0.75rem', color: 'var(--foreground)' }}>
+                              {ar ? n.title.ar : n.title.en}
+                            </span>
+                          </div>
+                          <div style={{ fontSize: '0.7rem', color: 'var(--muted-foreground)', lineHeight: 1.4 }}>
+                            {ar ? n.body.ar : n.body.en}
+                          </div>
+                          <div style={{ fontSize: '0.65rem', color: 'var(--muted-foreground)' }}>{n.time} ago</div>
+                        </div>
+                      </Link>
+                    ))}
+
+                    <Link to="/notifications"
+                      className="d-flex align-items-center justify-content-center gap-1 py-2 text-decoration-none"
+                      style={{ backgroundColor: 'var(--wesam-bg)', borderTop: '1px solid var(--border)', fontSize: '0.75rem', color: 'var(--wesam-blue)', fontWeight: 600 }}>
+                      {ar ? 'عرض كل الإشعارات' : 'View all notifications'}
+                      <ArrowUpRight style={{ width: '12px', height: '12px' }} />
+                    </Link>
+                  </div>
+                )}
+              </div>
+
+              {/* ── Profile Dropdown ─────────────────────────── */}
               <div className="position-relative">
                 <button
-                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                  onBlur={() => setTimeout(() => setIsDropdownOpen(false), 200)}
-                  className="btn btn-link text-decoration-none d-flex align-items-center gap-2 p-2 rounded"
-                  style={{ backgroundColor: isDropdownOpen ? 'var(--wesam-bg)' : 'transparent' }}>
+                  onClick={() => toggle('profile')}
+                  className="btn btn-link text-decoration-none d-flex align-items-center gap-2 p-2 rounded border-0"
+                  style={{ backgroundColor: openPanel === 'profile' ? 'var(--wesam-bg)' : 'transparent', outline: 'none' }}>
                   <div className="rounded-circle d-flex align-items-center justify-content-center text-white"
                     style={{ width: '36px', height: '36px', background: 'linear-gradient(135deg, var(--wesam-blue), var(--wesam-green))', flexShrink: 0 }}>
                     <User style={{ width: '18px', height: '18px' }} />
                   </div>
                   <ChevronDown style={{
                     width: '15px', height: '15px', color: 'var(--muted-foreground)',
-                    transform: isDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s',
+                    transform: openPanel === 'profile' ? 'rotate(180deg)' : 'rotate(0deg)',
+                    transition: 'transform 0.2s',
                   }} />
                 </button>
 
-                {isDropdownOpen && (
-                  <div className="position-absolute bg-white border rounded shadow-lg overflow-hidden"
-                    style={{ right: 0, top: '3.2rem', width: '14rem', borderColor: 'var(--border)', animation: 'fadeIn 0.2s ease-in-out', zIndex: 1000 }}>
+                {openPanel === 'profile' && (
+                  <div className="position-absolute bg-white border shadow-lg overflow-hidden"
+                    style={{ right: 0, top: '3.2rem', width: '14rem', borderColor: 'var(--border)', animation: 'panelIn 0.18s ease-out', zIndex: 1200, borderRadius: '0.875rem' }}>
                     <div className="px-3 py-3 border-bottom" style={{ backgroundColor: 'var(--wesam-bg)', borderColor: 'var(--border)' }}>
                       <p className="fw-semibold mb-0 small" style={{ color: 'var(--foreground)' }}>
                         {user?.name ?? (effectiveRole === 'company' ? 'Company' : 'Student')}
                       </p>
                       <p className="small mb-0" style={{ color: 'var(--muted-foreground)', fontSize: '0.72rem' }}>
-                        {effectiveRole === 'company'
-                          ? (language === 'ar' ? 'شركة' : 'Company')
-                          : (language === 'ar' ? 'طالب' : 'Student')}
+                        {effectiveRole === 'company' ? (ar ? 'شركة' : 'Company') : (ar ? 'طالب' : 'Student')}
                       </p>
                     </div>
 
                     {[
                       { to: effectiveRole === 'company' ? '/company' : '/student', icon: <LayoutDashboard style={{ width: '15px', height: '15px' }} />, label: t('nav.dashboard') },
                       { to: effectiveRole === 'company' ? '/company/profile' : '/student/profile', icon: <UserCircle style={{ width: '15px', height: '15px' }} />, label: t('nav.profile') },
-                      ...(effectiveRole === 'student' ? [{ to: '/student/passport', icon: <Award style={{ width: '15px', height: '15px' }} />, label: language === 'ar' ? 'جواز المهارات' : 'Skills Passport' }] : []),
-                      { to: '/settings', icon: <Settings style={{ width: '15px', height: '15px' }} />, label: language === 'ar' ? 'الإعدادات' : 'Settings' },
+                      ...(effectiveRole === 'student' ? [{ to: '/student/passport', icon: <Award style={{ width: '15px', height: '15px' }} />, label: ar ? 'جواز المهارات' : 'Skills Passport' }] : []),
+                      { to: '/settings', icon: <Settings style={{ width: '15px', height: '15px' }} />, label: ar ? 'الإعدادات' : 'Settings' },
                     ].map(item => (
                       <Link key={item.to} to={item.to}
                         className="d-flex align-items-center gap-3 px-3 py-2 text-decoration-none"
@@ -209,7 +365,7 @@ export function Navbar({ variant = 'landing', userRole }: NavbarProps) {
 
                     <div className="border-top" style={{ borderColor: 'var(--border)' }}>
                       <button onClick={handleLogout}
-                        className="d-flex align-items-center gap-3 px-3 py-2 text-decoration-none w-100 border-0 bg-transparent text-start"
+                        className="d-flex align-items-center gap-3 px-3 py-2 w-100 border-0 bg-transparent text-start"
                         style={{ color: 'var(--wesam-red)', cursor: 'pointer' }}
                         onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#fef2f2')}
                         onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
@@ -226,9 +382,9 @@ export function Navbar({ variant = 'landing', userRole }: NavbarProps) {
       </div>
 
       <style>{`
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(-10px); }
-          to   { opacity: 1; transform: translateY(0); }
+        @keyframes panelIn {
+          from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+          to   { opacity: 1; transform: translateY(0) scale(1); }
         }
       `}</style>
     </nav>
